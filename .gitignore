@@ -2,4 +2,4 @@
 !.gitignore
 !run_pipeline.sh
 !fastboot*
-!scripts
+!scripts/*
