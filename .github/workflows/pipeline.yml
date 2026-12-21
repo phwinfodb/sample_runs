@@ -1,0 +1,33 @@
+name: Run Pipeline & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. dts-batch-1)"
+        required: true
+        default: "dts-batch-1"
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run pipeline
+        run: |
+          chmod +x run_pipeline.sh scripts/*.sh scripts/*.py
+          ./run_pipeline.sh
+
+      - name: Zip output folders
+        run: |
+          zip -r dts-outputs.zip extracted_dts platform_dts vendor_pairs
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          files: dts-outputs.zip
